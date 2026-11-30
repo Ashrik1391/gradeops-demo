@@ -1,3 +1,3 @@
-# GradeOps walkthrough
+# GradeOps demo
 
-[Try the public walkthrough](https://ashrik1391.github.io/gradeops-demo/). Read the sample BFS answer and expand the rubric to see how the suggested score was calculated. Invited reviewers can follow the sign-in link to the access-controlled workspace.
+[Submit a practice BFS answer](https://ashrik1391.github.io/gradeops-demo/). A server-side nearest-example classifier suggests rubric marks and quotes evidence. The instructor can review the submission privately.
