@@ -1,9 +1,31 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GradeOps · Review workspace</title><link rel="stylesheet" href="style.css"></head>
-<body><header><b class="brand"><span class="mark">▤</span> GradeOps</b><span class="workspace">Review workspace</span><button id="newPaper">＋ Add submission</button></header>
-<main><div class="heading"><div><h1>Review desk</h1></div></div>
-<div class="layout"><aside><h2>Submissions</h2><nav id="queue"></nav></aside>
-<section class="card"><h2>Answer sheet</h2><div id="answer"></div></section>
-<section class="card"><h2>Rubric review</h2><form id="review"><div id="criteria"></div><label>Reviewer note<textarea id="note" placeholder="Explain an adjustment (optional)"></textarea></label><div class="total"><b>Total score</b><strong id="total"></strong></div><button class="primary" id="approve">Approve grade</button></form></section></div>
-<p role="status" id="status"></p></main>
-<dialog id="dialog"><form id="add"><h2>Add submission</h2><label>Submission name<input id="name" required maxlength="100"></label><p id="prompt"></p><label>Student answer<textarea id="transcript" required rows="5"></textarea></label><p id="error" role="alert"></p><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Create review</button></div></form></dialog><script src="grading.js"></script><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GradeOps · Grading walkthrough</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong><span aria-hidden="true">▤</span> GradeOps</strong><a href="https://gradeops-review-ashrik.pastelcocoa4096.chatgpt.site">Reviewer sign-in</a></header>
+<main>
+  <h1>How would you grade this answer?</h1>
+  <p class="intro">Try the GradeOps walkthrough. Read the question and sample answer, decide on a score out of six, then open the rubric to compare.</p>
+  <article>
+    <h2>Question</h2>
+    <p>How does breadth-first search find shortest paths in a graph?</p>
+    <h2>Sample answer</h2>
+    <blockquote>“BFS explores the graph level by level. I put the source into a queue and mark each neighbour when I first discover it.”</blockquote>
+    <details><summary>See the rubric and suggested score</summary>
+      <dl>
+        <dt>Traversal order <b>2 / 2</b></dt><dd>The answer says “level by level.”</dd>
+        <dt>Data structure <b>2 / 2</b></dt><dd>It identifies the queue used by BFS.</dd>
+        <dt>Shortest-path condition <b>0 / 2</b></dt><dd>It omits the condition that the graph is unweighted.</dd>
+      </dl>
+      <p class="total">Suggested score <b>4 / 6</b></p>
+      <p>The prototype matches rubric terms. A student could write “layer by layer” and miss credit despite giving the right idea. A reviewer reads the answer in context and decides the final mark.</p>
+    </details>
+  </article>
+  <section><h2>For invited reviewers</h2><p>Choose <strong>Reviewer sign-in</strong> and use the account granted access. Select a submission, compare each suggested mark with the answer, adjust the marks if needed, then choose <strong>Approve grade</strong>. Saved grades are local to your browser.</p></section>
+</main>
+</body></html>
