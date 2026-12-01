@@ -1,58 +1,38 @@
-const endpoint='https://gradeops-submissions.pastelcocoa4096.chatgpt.site/api/submissions';
-const codeField=document.querySelector('#code');
-const form=document.querySelector('form');
-const field=form.querySelector('textarea');
-const submit=form.querySelector('button');
-const nameField=form.querySelector('#studentName');
-let attempt,previousSubmission;
-const another=document.createElement('button');
-another.type='button';
-another.textContent='Submit another answer';
-another.hidden=true;
-document.querySelector('#status').after(another);
-another.onclick=()=>{
-  field.value='';
-  nameField.readOnly=false;codeField.readOnly=false;
-  field.readOnly=false;
-  submit.hidden=false;
-  another.hidden=true;
-  previousSubmission=undefined;
-  document.querySelector('#status').textContent='';
-  document.querySelector('#result').replaceChildren();
-  field.focus();
-};
-function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);}
-form.onsubmit=async event=>{
-  event.preventDefault();
-  if(field.readOnly)return;
-  const answer=field.value.trim();
-  const status=document.querySelector('#status'),result=document.querySelector('#result');
-  result.replaceChildren();
-  const studentName=nameField.value.trim();
-  if(!studentName){status.textContent='Enter your name or nickname.';nameField.focus();return;}
-  if(!answer){status.textContent='Enter an answer first.';return;}
-  const code=codeField.value.trim();
-  const submission=JSON.stringify([studentName,answer,code]);
-  if(previousSubmission!==submission){attempt=crypto.randomUUID();previousSubmission=submission;}
-  nameField.readOnly=true;codeField.readOnly=true;
-  submit.disabled=true;
-  field.readOnly=true;
-  status.textContent='Grading and saving your answer…';
-  try{
-    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({studentName,answer,attempt,code})});
-    const data=await response.json();
-    if(!response.ok)throw Error(data.error||'Could not save the answer.');
-    const {criteria,slot}=data;
-    status.textContent='Submission '+slot+' of 3 saved for instructor review.';
-    submit.hidden=true;
-    another.hidden=slot===3;
-    add(result,'h2','Suggested score · '+criteria.reduce((n,c)=>n+c.score,0)+' / 6');
-    for(const c of criteria){
-      add(result,'h3',c.label+' · '+c.score+'/2');
-      add(result,'p',c.goal+' '+c.reason);
-      if(c.quote)add(result,'blockquote',c.quote);
-    }
-    add(result,'p','This example-based classifier can miss unfamiliar wording. Your instructor decides the final grade.');
-  }catch(error){nameField.readOnly=false;codeField.readOnly=false;field.readOnly=false;status.textContent=error.message;}
-  finally{submit.disabled=false;}
+const endpoint='https://gradeops-submissions.pastelcocoa4096.chatgpt.site/api/results';
+const form=document.querySelector('form'),result=document.querySelector('#result'),statusLine=document.querySelector('#status');
+function add(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;}
+async function fetchResult(code,extra){
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,...extra})});
+  if(!response.ok)throw Error(response.status===401?'Check your access code.':'Unable to load the script. Please retry.');
+  return response;
+}
+function show(paper,code){
+  const card=add(result,'article','');
+  add(card,'h2',paper.question);
+  add(card,'p',paper.studentName+' · '+new Date(paper.created).toLocaleDateString());
+  const total=paper.criteria.reduce((sum,c)=>sum+c.max,0);
+  if(paper.finalMarks)add(card,'h3','TA final grade · '+paper.finalMarks.reduce((a,b)=>a+b,0)+' / '+total);
+  else add(card,'h3',paper.criteria.length?'AI provisional grade · awaiting TA review':'Awaiting AI evaluation');
+  if(paper.criteria.length)add(card,'p','AI suggested total: '+paper.criteria.reduce((sum,c)=>sum+c.score,0)+' / '+total);
+  const download=add(card,'button','Download my answer script');
+  download.onclick=async()=>{
+    try{const blob=await (await fetchResult(code,{paper:paper.id})).blob();const url=URL.createObjectURL(blob);
+      const link=document.createElement('a');link.href=url;link.download='answer-script.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(e){statusLine.textContent=e.message;}
+  };
+  if(paper.answer){add(card,'h3','Transcribed answer');add(card,'blockquote',paper.answer);}
+  paper.criteria.forEach((c,i)=>{
+    add(card,'h3',c.label);
+    add(card,'p','AI: '+c.score+'/'+c.max+(paper.finalMarks?' · TA: '+paper.finalMarks[i]+'/'+c.max:''));
+    add(card,'p',c.reason);if(c.quote)add(card,'blockquote',c.quote);
+  });
+  if(paper.feedback)add(card,'p','TA feedback: '+paper.feedback);
+}
+form.onsubmit=async e=>{
+  e.preventDefault();const code=document.querySelector('#code').value.trim();const button=form.querySelector('button');
+  result.replaceChildren();button.disabled=true;statusLine.textContent='Loading your scripts…';
+  try{let cursor='';do{
+    const data=await (await fetchResult(code,{cursor})).json();data.items.forEach(p=>show(p,code));cursor=data.cursor;
+  }while(cursor);statusLine.textContent=result.children.length?'':'No papers have been linked to your roll number yet.';}
+  catch(err){result.replaceChildren();statusLine.textContent=err.message;}finally{button.disabled=false;}
 };
